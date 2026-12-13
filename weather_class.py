@@ -1,5 +1,5 @@
 """Learn Python
-Author: AL.1405.8.28 OOP
+Author: ALDA 1405.8.28 OOP
 """
 
 from abc import ABC, abstractmethod
@@ -45,6 +45,7 @@ class Meteo(Weather):
 #         }
 #         respond = requests.get(self.base_url, params=params)
 #         return respond
+
 
 if __name__ == "__main__":
     p = Meteo()

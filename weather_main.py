@@ -1,77 +1,104 @@
 """Learn Python
-Author: 1405.8.28 Weather
+Author: ALDA 1405.8.28 Weather
 """
 
-
-from datetime import datetime
-from geopy.geocoders import Nominatim
 from weather_class import Meteo
+from geopy.geocoders import Nominatim
+from customtkinter import *
+
+weather = Meteo()
+window = CTk()
 
 
-def show_weather(weather):
-    """this function will tell the weather by weather code"""
+def get_weather_code(code):
 
-    result = {}
+    match code:
+        case 0:
+            return "Clear"
+        case 1 | 2 | 3:
+            return "Cloudy"
+        case 45 | 48:
+            return "Fog"
+        case 51 | 53 | 55:
+            return "Drizzle"
+        case 61 | 63 | 65:
+            return "Rain"
+        case 80 | 81 | 82:
+            return "Rain and Showers"
+        case 71 | 73 | 75:
+            return "Snow"
+        case 95 | 96 | 99:
+            return "Thunderstorm"
+        case _:
+            return "Unknown"
 
-    weather_time = weather['time']
-    weather_temp = weather['temperature_2m_max']
-    weather_code = weather['weather_code']
 
-    for i in range(7):
-        result[weather_time[i]] = [weather_temp[i], weather_code[i]]
-
-    print("\n")
-
-    for key, value in result.items():
-
-        date = datetime.strptime(key, "%Y-%m-%d")
-        day_of_week = date.strftime("%A")
-
-        situation = ""
-
-        match value[1]:
-            case 0:
-                situation = "| Clear"
-            case 1 | 2 | 3:
-                situation = "| Cloudy"
-            case 45 | 48:
-                situation = "| Fog"
-            case 51 | 53 | 55:
-                situation = "| Drizzle"
-            case 61 | 63 | 65:
-                situation = "| Rain"
-            case 80 | 81 | 82:
-                situation = "| Rain and Showers"
-            case 71 | 73 | 75:
-                situation = "| Snow"
-            case 95 | 96 | 99:
-                situation = "| Thunderstorm"
-            case _:
-                situation = "| Unknown"
-
-        print(F"{day_of_week} : {value[0]}°C  {situation}", end="\n")
-
-    print("\n")
-
-def get_weather(city_name):
-    """this function will get weather from class"""
+def get_location_weather():
 
     geolocator = Nominatim(user_agent="my_app")
-    location = geolocator.geocode(city_name)
+    location = geolocator.geocode(city_name.get())
 
     lat = location.latitude
     lon = location.longitude
 
-    provider = Meteo()
-    weather =  provider.get_current_weather(lat=lat, lon=lon)
+    weather_info = weather.get_current_weather(lat=lat, lon=lon)
 
-    show_weather(weather)
+    weather_time = weather_info["time"]
+    weather_temp = weather_info["temperature_2m_max"]
+    weather_code = weather_info["weather_code"]
+
+    for i in range(7):
+        row = CTkFrame(window, fg_color="#1f2937", corner_radius=12)
+        row.pack(fill="x", padx=20, pady=4)
+
+        CTkLabel(
+            row,
+            text=weather_time[i],
+            font=CTkFont(size=13, weight="bold"),
+            text_color="#f9fafb",
+            anchor="w",
+            width=110,
+        ).pack(side="left", padx=(14, 0), pady=10)
+
+        CTkLabel(
+            row,
+            text=f"{weather_temp[i]}°C",
+            font=CTkFont(size=13),
+            text_color="#60a5fa",
+            anchor="w",
+            width=70,
+        ).pack(side="left", padx=4)
+
+        CTkLabel(
+            row,
+            text=get_weather_code(weather_code[i]),
+            font=CTkFont(size=13),
+            text_color="#d1d5db",
+            anchor="w",
+        ).pack(side="left", padx=4, fill="x", expand=True)
 
 
-def main():
-    """the main function will run all the codes"""
-    city = input("city name : ")
-    get_weather(city_name=city)
+window.title("Weather")
+window.geometry("400x500")
+window.configure(fg_color="#111827")
 
-if __name__ == "__main__":
-    main()
+city_name = CTkEntry(
+    window,
+    placeholder_text="City name",
+    height=38,
+    corner_radius=10,
+)
+city_name.pack(pady=(16, 8), padx=20, fill="x")
+
+CTkButton(
+    window,
+    text="Search",
+    command=get_location_weather,
+    height=38,
+    corner_radius=10,
+    fg_color="#3b82f6",
+    hover_color="#2563eb",
+).pack(padx=20, fill="x")
+
+
+window.mainloop()
