@@ -11,12 +11,16 @@ window = CTk()
 
 widgets = []
 
+# this function remove all the widgets in the window after any search
+
 def refresh():
     for widget in widgets:
         widget.destroy()
     widgets.clear()
 
 
+
+# this function will tell the the weather stuation by code
 def get_weather_code(code):
 
     match code:
@@ -39,7 +43,7 @@ def get_weather_code(code):
         case _:
             return "Unknown"
 
-
+# this part will get loaction and make 3 labels for each info in a frame.
 def get_location_weather():
 
     refresh()
