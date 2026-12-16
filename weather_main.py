@@ -5,6 +5,7 @@ Author: ALDA 1405.8.28 Weather
 from weather_class import Meteo
 from geopy.geocoders import Nominatim
 from customtkinter import *
+from tkinter import messagebox
 
 weather = Meteo()
 window = CTk()
@@ -13,11 +14,11 @@ widgets = []
 
 # this function remove all the widgets in the window after any search
 
+
 def refresh():
     for widget in widgets:
         widget.destroy()
     widgets.clear()
-
 
 
 # this function will tell the the weather stuation by code
@@ -43,6 +44,7 @@ def get_weather_code(code):
         case _:
             return "Unknown"
 
+
 # this part will get loaction and make 3 labels for each info in a frame.
 def get_location_weather():
 
@@ -51,8 +53,12 @@ def get_location_weather():
     geolocator = Nominatim(user_agent="my_app")
     location = geolocator.geocode(city_name.get())
 
-    lat = location.latitude
-    lon = location.longitude
+    try:
+        lat = location.latitude
+        lon = location.longitude
+    except Exception as Error:
+        messagebox.showerror("Erorr!", Error)
+        return
 
     weather_info = weather.get_current_weather(lat=lat, lon=lon)
 
